@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url)
   const owner = url.searchParams.get('owner') ?? undefined
-  const data = await loadDashboard(auth.token, auth.login, owner ?? undefined)
+  const data = await loadDashboard(auth.token, auth.login, owner ?? undefined, auth.privateAccess)
 
   const header = row([
     'rank', 'repository', 'owner', 'private', 'archived', 'score', 'stars', 'stars_last_30',
@@ -51,6 +51,7 @@ export async function GET(request: Request) {
   return new Response(body, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
+      'Cache-Control': 'private, no-store',
       'Content-Disposition': `attachment; filename="insightseer-${auth.login}.csv"`,
     },
   })
