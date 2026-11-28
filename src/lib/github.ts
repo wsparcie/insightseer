@@ -95,7 +95,7 @@ export async function listRepos(token: string, login: string): Promise<GitHubRep
     const batch = await request<GitHubRepo[]>(
       token,
       login,
-      `/user/repos?affiliation=owner,collaborator,organization_member&visibility=all&sort=pushed&per_page=100&page=${page}`,
+      `/user/repos?affiliation=owner,organization_member&visibility=all&sort=pushed&per_page=100&page=${page}`,
     )
     all.push(...batch)
     if (batch.length < 100) break
