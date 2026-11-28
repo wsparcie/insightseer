@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url)
   const owner = url.searchParams.get('owner') ?? undefined
-  const data = await loadDashboard(auth.token, auth.login, owner ?? undefined)
+  const data = await loadDashboard(auth.token, auth.login, owner ?? undefined, auth.privateAccess)
 
   const top = data.rows.slice(0, 10)
   const title = `Insightseer — ${auth.login}`
@@ -53,6 +53,6 @@ export async function GET(request: Request) {
 </svg>`
 
   return new Response(svg, {
-    headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=600' },
+    headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'private, no-store' },
   })
 }

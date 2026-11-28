@@ -70,9 +70,16 @@ interface Detail {
   languages: Record<string, number>
 }
 
-export async function loadDashboard(token: string, login: string, owner?: string): Promise<Dashboard> {
+export async function loadDashboard(
+  token: string,
+  login: string,
+  owner?: string,
+  includePrivate = false,
+): Promise<Dashboard> {
   const prefix = cachePrefix(login)
-  const all = await cached(`${prefix}repos`, TTL.repos, () => listRepos(token, login))
+  const all = await cached(`${prefix}repos:${includePrivate ? 'all' : 'public'}`, TTL.repos, () =>
+    listRepos(token, login, includePrivate),
+  )
 
   const own = all.filter((repo) => !repo.fork)
 
