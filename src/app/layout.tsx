@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import '@fontsource/press-start-2p'
+import 'nes.css/css/nes.css'
 import './globals.css'
 
 export const metadata: Metadata = {
