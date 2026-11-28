@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { acquire, cached, purge } from '@/lib/cache'
+import { acquire, cacheGet, cacheSet, cached, increment, purge } from '@/lib/cache'
 
 beforeAll(() => {
   delete process.env.REDIS_URL
@@ -51,5 +51,19 @@ describe('purge and acquire', () => {
   it('acquire grants a lock once until it expires', async () => {
     expect(await acquire('lock:x', 60)).toBe(true)
     expect(await acquire('lock:x', 60)).toBe(false)
+  })
+})
+
+describe('raw cache and increment', () => {
+  it('stores and reads raw strings (for ETag bodies and snapshots)', async () => {
+    await cacheSet('raw:k', '{"a":1}', 60)
+    expect(await cacheGet('raw:k')).toBe('{"a":1}')
+    expect(await cacheGet('raw:missing')).toBeNull()
+  })
+
+  it('increment counts inside a fixed window', async () => {
+    expect(await increment('inc:k', 60)).toBe(1)
+    expect(await increment('inc:k', 60)).toBe(2)
+    expect(await increment('inc:k', 60)).toBe(3)
   })
 })
