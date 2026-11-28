@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { SignInButton } from '@/components/AuthButtons'
 import { getAuth } from '@/lib/auth'
 
@@ -16,8 +17,9 @@ export default async function Home() {
         </p>
         <SignInButton />
         <p className="notice">
-          Read-only: Insightseer asks GitHub for your profile and for public repositories you own, and stores
-          nothing. Its data is cached for an hour or less.
+          Insightseer asks GitHub for your profile and the repositories you can access — public and private, yours
+          and your organisations'. It only reads, never writes, and keeps a short daily snapshot of your totals in
+          its cache. See the <Link href="/privacy">privacy policy</Link>.
         </p>
       </section>
     </main>

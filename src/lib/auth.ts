@@ -8,7 +8,7 @@ export const authOptions: NextAuthOptions = {
     GitHub({
       clientId: process.env.GITHUB_ID ?? '',
       clientSecret: process.env.GITHUB_SECRET ?? '',
-      authorization: { params: { scope: 'read:user public_repo' } },
+      authorization: { params: { scope: 'read:user repo' } },
     }),
   ],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lastStarPage, starVelocity } from '@/lib/velocity'
+import { cumulativeStars, lastStarPage, starVelocity } from '@/lib/velocity'
 
 const DAY = 24 * 60 * 60 * 1000
 const now = Date.parse('2026-11-25T12:00:00Z') // a Wednesday
@@ -33,5 +33,21 @@ describe('lastStarPage', () => {
     expect(lastStarPage(100)).toBe(1)
     expect(lastStarPage(101)).toBe(2)
     expect(lastStarPage(2345)).toBe(24)
+  })
+})
+
+describe('cumulativeStars', () => {
+  it('accumulates stars week by week, oldest first, zeros included', () => {
+    const v = cumulativeStars([ago(1), ago(8), ago(15)], now, 4)
+    expect(v).toEqual([
+      { week: '2026-11-02', total: 0 },
+      { week: '2026-11-09', total: 1 },
+      { week: '2026-11-16', total: 2 },
+      { week: '2026-11-23', total: 3 },
+    ])
+  })
+
+  it('ignores bad timestamps', () => {
+    expect(cumulativeStars(['not a date'], now, 2).every((point) => point.total === 0)).toBe(true)
   })
 })

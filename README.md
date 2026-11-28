@@ -1,23 +1,29 @@
 # Insightseer
 
 See which of your GitHub repositories people actually care about. Sign in with GitHub and Insightseer ranks the
-repositories you own by influence, shows how fast each one is gaining stars, how many forks turn into real
+repositories you can access by influence, shows how fast each one is gaining stars, how many forks turn into real
 work, and the traffic GitHub only shows to owners.
 
 - **Influence ranking**: a score from stars, forks, watchers and 14-day views and unique visitors. The weights are
   in [`src/lib/score.ts`](src/lib/score.ts) and shown on the page.
+- **Repositories you choose**: private and public, yours and your organisations'. The `repo` OAuth scope is the
+  only way GitHub lets an app *read* private repositories (it also grants write, but Insightseer only reads). Use
+  the selector above the dashboard to rank all of them, just yours, or a single organisation.
 - **Star velocity**: stars a week and momentum (the last 30 days against the 30 before), from the timestamps of
-  the newest stars.
+  the newest stars, plus a cumulative **growth** chart.
 - **Forks per star**: how much of the interest turns into people building on the work.
-- **Traffic**: page views and unique visitors a day from `/repos/{owner}/{repo}/traffic/views`, available to
-  repository owners only.
+- **Traffic**: page views and unique visitors a day from `/repos/{owner}/{repo}/traffic/views`. The last 14 days
+  come from GitHub; earlier days come from a daily snapshot Insightseer keeps in its cache.
 - **Languages**: the spread of code across your repositories.
+- **Repositories compared**: weekly stars for the most-starred repositories side by side.
+- **Export and share**: download the ranking as CSV, or open it as a shareable image (SVG).
 
 ## Stack
 
 Next.js (App Router) and TypeScript, NextAuth.js (GitHub OAuth), the GitHub REST API, Redis for the cache,
-Recharts. There is no database. Forks are left out of the ranking, and details (traffic, star history,
-languages) are fetched for the 30 most-starred repositories to stay far from GitHub's 5,000 requests an hour.
+Recharts. There is no database — snapshots live in the same cache. Forks are left out of the ranking, and details
+(traffic, star history, languages) are fetched for the 30 most-starred repositories to stay far from GitHub's
+5,000 requests an hour.
 
 ## Run it
 
@@ -31,9 +37,14 @@ languages) are fetched for the 30 most-starred repositories to stay far from Git
 
 ## How it treats your data
 
-The OAuth scopes are `read:user` and `public_repo`. The GitHub token lives only in the encrypted session cookie
-(eight hours) and is read on the server; it is never sent to the browser. Nothing is written to a database.
+The OAuth scopes are `read:user` and `repo`. The GitHub token lives only in the encrypted session cookie (eight
+hours) and is read on the server; it is never sent to the browser. Nothing is written to a database, and
+Insightseer only issues read requests to GitHub.
+
 GitHub responses are cached per user for 10 minutes to a day, and "Refresh data" clears them (once a minute).
+Revalidation uses ETag so a refresh of unchanged data does not consume GitHub's request limit. A daily snapshot of
+your totals (stars, forks, traffic) is kept for up to about a year, bounded by the cache. "Delete my data" on the
+dashboard clears everything for your account; the full picture is on the [privacy page](/privacy).
 
 ## Checks
 
