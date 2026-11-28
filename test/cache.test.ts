@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { acquire, cached, purge } from '@/lib/cache'
+
+describe('cached', () => {
+  it('loads once and serves the stored value afterwards', async () => {
+    let calls = 0
+    const load = async () => ({ n: ++calls })
+    expect(await cached('t:once', 60, load)).toEqual({ n: 1 })
+    expect(await cached('t:once', 60, load)).toEqual({ n: 1 })
+    expect(calls).toBe(1)
+  })
+
+  it('shares one load between concurrent callers', async () => {
+    let calls = 0
+    const load = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      return ++calls
+    }
+    const results = await Promise.all([cached('t:flight', 60, load), cached('t:flight', 60, load), cached('t:flight', 60, load)])
+    expect(results).toEqual([1, 1, 1])
+  })
+
+  it('does not keep a failed load', async () => {
+    await expect(cached('t:fail', 60, async () => { throw new Error('boom') })).rejects.toThrow('boom')
+    expect(await cached('t:fail', 60, async () => 'recovered')).toBe('recovered')
+  })
+
+  it('stores null results, which GitHub traffic returns for repositories you cannot push to', async () => {
+    let calls = 0
+    const load = async () => { calls++; return null }
+    expect(await cached('t:null', 60, load)).toBeNull()
+    expect(await cached('t:null', 60, load)).toBeNull()
+    expect(calls).toBe(1)
+  })
+})
+
+describe('purge and acquire', () => {
+  it('purge removes only the keys under the prefix', async () => {
+    await cached('p:a:1', 60, async () => 1)
+    await cached('p:a:2', 60, async () => 2)
+    await cached('p:b:1', 60, async () => 3)
+    expect(await purge('p:a:')).toBe(2)
+    expect(await cached('p:b:1', 60, async () => 99)).toBe(3)
+    expect(await cached('p:a:1', 60, async () => 7)).toBe(7)
+  })
+
+  it('acquire grants a lock once until it expires', async () => {
+    expect(await acquire('lock:x', 60)).toBe(true)
+    expect(await acquire('lock:x', 60)).toBe(false)
+  })
+})

@@ -1,0 +1,23 @@
+# Insightseer on Coolify (Docker Compose build pack). Coolify injects its environment variables into every
+# service; the ones that matter are GITHUB_ID, GITHUB_SECRET, NEXTAUTH_SECRET and APP_URL.
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "3060:3000"           # NPM / Cloudflare tunnel -> 10.0.20.21:3060 (coolify-ports-firewall)
+    environment:
+      NODE_ENV: production
+      NEXTAUTH_URL: ${APP_URL}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      GITHUB_ID: ${GITHUB_ID:-}
+      GITHUB_SECRET: ${GITHUB_SECRET:-}
+      REDIS_URL: redis://redis:6379
+    depends_on: [redis]
+    mem_limit: 512m
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    # A cache only: bounded, no persistence.
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
