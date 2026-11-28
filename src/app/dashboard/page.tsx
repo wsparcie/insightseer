@@ -1,10 +1,12 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { DeleteDataButton, SignOutButton } from '@/components/AuthButtons'
 import { RefreshButton } from '@/components/RefreshButton'
-import { SignOutButton } from '@/components/AuthButtons'
-import { LanguageChart, StarVelocityChart, TrafficChart } from '@/components/Charts'
+import { CompareChart, CumulativeChart, LanguageChart, StarVelocityChart, TrafficChart } from '@/components/Charts'
 import { getAuth } from '@/lib/auth'
 import { type Dashboard as DashboardData, loadDashboard } from '@/lib/dashboard'
 import { GitHubError } from '@/lib/github'
+import { userOverLimit } from '@/lib/rate'
 import { WEIGHTS } from '@/lib/score'
 
 export const dynamic = 'force-dynamic'
@@ -12,23 +14,74 @@ export const dynamic = 'force-dynamic'
 const number = new Intl.NumberFormat('en')
 const orDash = (value: number | null) => (value === null ? '–' : number.format(value))
 
-export default async function Dashboard() {
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ owner?: string }>
+}) {
   const auth = await getAuth()
   if (!auth) redirect('/')
 
-  let data: DashboardData
-  try {
-    data = await loadDashboard(auth.token, auth.login)
-  } catch (error) {
-    if (error instanceof GitHubError && error.status === 401) redirect('/')
-    const rateLimited = error instanceof GitHubError && (error.status === 403 || error.status === 429)
+  if (await userOverLimit(auth.login)) {
     return (
       <main>
-        <p>{rateLimited ? 'GitHub is limiting requests right now. Try again in a few minutes.' : 'GitHub did not answer. Try again in a moment.'}</p>
-        <RefreshButton />
+        <header className="bar">
+          <h1>Insightseer</h1>
+        </header>
+        <section className="panel">
+          <h2>Slow down</h2>
+          <p className="muted">
+            You have loaded the dashboard too many times in the last minute. Wait a moment and try again — the
+            results are cached, so reopening them does not cost GitHub requests.
+          </p>
+        </section>
       </main>
     )
   }
+
+  const { owner } = await searchParams
+  let data: DashboardData
+  try {
+    data = await loadDashboard(auth.token, auth.login, typeof owner === 'string' ? owner : undefined)
+  } catch (error) {
+    if (error instanceof GitHubError && error.status === 401) {
+      return (
+        <main>
+          <header className="bar">
+            <h1>Insightseer</h1>
+            <SignOutButton />
+          </header>
+          <section className="panel">
+            <h2>Session expired</h2>
+            <p className="muted">
+              Your GitHub sign-in is no longer valid (the token was revoked or expired). Sign in again to continue.
+            </p>
+            <SignOutButton />
+          </section>
+        </main>
+      )
+    }
+    const rateLimited = error instanceof GitHubError && (error.status === 403 || error.status === 429)
+    return (
+      <main>
+        <header className="bar">
+          <h1>Insightseer</h1>
+          <SignOutButton />
+        </header>
+        <section className="panel">
+          <h2>{rateLimited ? 'GitHub is limiting requests' : 'GitHub did not answer'}</h2>
+          <p className="muted">
+            {rateLimited
+              ? 'GitHub limits how many requests one account can make an hour. Insightseer caches results, so try again in a few minutes — it should recover on its own.'
+              : 'GitHub could not be reached. This is usually temporary; try again in a moment.'}
+          </p>
+          <RefreshButton />
+        </section>
+      </main>
+    )
+  }
+
+  const ownerHref = (value: string) => (value === 'all' ? '/dashboard' : `/dashboard?owner=${encodeURIComponent(value)}`)
 
   return (
     <main>
@@ -42,6 +95,17 @@ export default async function Dashboard() {
         </div>
       </header>
 
+      <nav className="owners" aria-label="Whose repositories to rank">
+        <Link className={data.owner === 'all' ? 'owner active' : 'owner'} href={ownerHref('all')}>
+          All
+        </Link>
+        {data.owners.map((name) => (
+          <Link key={name} className={data.owner === name ? 'owner active' : 'owner'} href={ownerHref(name)}>
+            {name}
+          </Link>
+        ))}
+      </nav>
+
       <div className="cards">
         <div className="card"><div className="label">Repositories</div><div className="value">{number.format(data.totals.repos)}</div></div>
         <div className="card"><div className="label">Stars</div><div className="value">{number.format(data.totals.stars)}</div></div>
@@ -53,13 +117,21 @@ export default async function Dashboard() {
       <div className="grid">
         <section className="panel">
           <h2>Star velocity</h2>
-          <p className="hint">New stars a week across your repositories (newest 300 stars of each of the top {data.detailed}).</p>
+          <p className="hint">New stars a week across your repositories (newest star history of each of the top {data.detailed}).</p>
           <StarVelocityChart data={data.weeklyStars} />
         </section>
         <section className="panel">
+          <h2>Growth</h2>
+          <p className="hint">Cumulative stars earned over time, from the star history Insightseer has seen.</p>
+          <CumulativeChart data={data.cumulativeStars} />
+        </section>
+        <section className="panel">
           <h2>Traffic</h2>
-          <p className="hint">Page views and unique visitors a day, last 14 days. GitHub shares this only with repository owners.</p>
-          {data.dailyTraffic.length > 0 ? <TrafficChart data={data.dailyTraffic} /> : <p className="muted">No traffic data available.</p>}
+          <p className="hint">
+            Page views and unique visitors a day. The last 14 days come from GitHub; earlier days come from
+            Insightseer's own daily snapshot.
+          </p>
+          {data.trafficHistory.length > 0 ? <TrafficChart data={data.trafficHistory} /> : <p className="muted">No traffic data available.</p>}
         </section>
         <section className="panel">
           <h2>Languages</h2>
@@ -67,6 +139,14 @@ export default async function Dashboard() {
           {data.languages.length > 0 ? <LanguageChart data={data.languages} /> : <p className="muted">No language data.</p>}
         </section>
       </div>
+
+      {data.compare.length > 1 && (
+        <section className="panel">
+          <h2>Repositories compared</h2>
+          <p className="hint">New stars a week for the most-starred repositories.</p>
+          <CompareChart data={data.compare} />
+        </section>
+      )}
 
       <section className="panel">
         <h2>Influence ranking</h2>
@@ -87,6 +167,8 @@ export default async function Dashboard() {
                   <td>{row.rank}</td>
                   <td>
                     <a href={row.url} target="_blank" rel="noreferrer">{row.name}</a>
+                    {row.private && <span className="tag">private</span>}
+                    {data.owner === 'all' && row.owner !== data.login && <span className="tag">{row.owner}</span>}
                     {row.archived && <span className="tag">archived</span>}
                     {row.language && <span className="tag">{row.language}</span>}
                     {row.description && <div className="desc">{row.description}</div>}
@@ -103,6 +185,11 @@ export default async function Dashboard() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="actions">
+          <a className="button secondary" href={`/api/export?owner=${encodeURIComponent(data.owner)}`}>Export CSV</a>
+          <a className="button secondary" href={`/api/ranking?owner=${encodeURIComponent(data.owner)}`} target="_blank" rel="noreferrer">Share as image</a>
+          <DeleteDataButton />
         </div>
         <p className="notice">
           {data.skippedForks > 0 && `${data.skippedForks} forked repositories are left out. `}
