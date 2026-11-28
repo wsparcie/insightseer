@@ -5,13 +5,17 @@ import { useState } from 'react'
 import { PRIVATE_SCOPE } from '@/lib/scope'
 
 export function SignInButton() {
-  return <button onClick={() => signIn('github', { callbackUrl: '/dashboard' })}>Sign in with GitHub</button>
+  return (
+    <button className="nes-btn is-primary" onClick={() => signIn('github', { callbackUrl: '/dashboard' })}>
+      Sign in with GitHub
+    </button>
+  )
 }
 
 export function PrivateAccessButton() {
   return (
     <button
-      className="secondary"
+      className="nes-btn is-warning"
       onClick={() => signIn('github', { callbackUrl: '/dashboard' }, { scope: PRIVATE_SCOPE })}
     >
       Include private repositories
@@ -21,7 +25,7 @@ export function PrivateAccessButton() {
 
 export function SignOutButton() {
   return (
-    <button className="secondary" onClick={() => signOut({ callbackUrl: '/' })}>
+    <button className="nes-btn" onClick={() => signOut({ callbackUrl: '/' })}>
       Sign out
     </button>
   )
@@ -41,7 +45,11 @@ export function DeleteDataButton() {
   }
 
   return (
-    <button className="danger" disabled={state === 'busy'} onClick={remove}>
+    <button
+      className={state === 'busy' ? 'nes-btn is-error is-disabled' : 'nes-btn is-error'}
+      disabled={state === 'busy'}
+      onClick={remove}
+    >
       {state === 'busy' ? 'Deleting…' : 'Delete my data'}
     </button>
   )

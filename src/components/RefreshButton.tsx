@@ -19,7 +19,11 @@ export function RefreshButton() {
   }
 
   return (
-    <button className="secondary" disabled={state === 'busy'} onClick={refresh}>
+    <button
+      className={state === 'busy' ? 'nes-btn is-success is-disabled' : 'nes-btn is-success'}
+      disabled={state === 'busy'}
+      onClick={refresh}
+    >
       {state === 'busy' ? 'Refreshing…' : state === 'wait' ? 'Try again in a minute' : 'Refresh data'}
     </button>
   )
