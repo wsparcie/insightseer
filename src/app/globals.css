@@ -17,8 +17,10 @@ header.bar { display: flex; align-items: center; justify-content: space-between;
 header.bar h1 { margin: 0; font-size: 22px; }
 .who { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .who img { border-radius: 50%; }
-button, .button { background: var(--accent); color: #04121f; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+button, .button { background: var(--accent); color: #04121f; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; display: inline-block; }
+button.secondary, .button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+button.danger, .button.danger { background: transparent; color: #f85149; border: 1px solid #f85149; }
+a.button:hover { text-decoration: none; }
 button:disabled { opacity: 0.6; cursor: default; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .card, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
@@ -42,3 +44,11 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .notice { color: var(--muted); font-size: 13px; margin-top: 24px; }
 .skeleton { height: 120px; border-radius: 8px; background: linear-gradient(90deg, var(--panel), #1e2630, var(--panel)); background-size: 200% 100%; animation: shimmer 1.4s infinite; margin-bottom: 16px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+.owners { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.owner { color: var(--muted); border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; font-size: 13px; }
+.owner:hover { text-decoration: none; border-color: var(--muted); }
+.owner.active { color: var(--text); border-color: var(--accent); background: rgba(88, 166, 255, 0.12); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }

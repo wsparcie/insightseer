@@ -50,3 +50,29 @@ export function starVelocity(starredAt: string[], now: number, weeks = 8): StarV
 export function lastStarPage(totalStars: number, perPage = 100): number {
   return Math.max(1, Math.ceil(totalStars / perPage))
 }
+
+export interface CumulativePoint {
+  week: string
+  /** running total of stars earned up to and including this week, oldest first */
+  total: number
+}
+
+/**
+ * A cumulative (running-total) view of stars earned per week, for the "growth" chart. Buckets always cover the
+ * whole requested range (zeros included) so a single repository and the combined portfolio line up.
+ */
+export function cumulativeStars(starredAt: string[], now: number, weeks = 26): CumulativePoint[] {
+  const times = starredAt.map((value) => Date.parse(value)).filter((value) => Number.isFinite(value))
+  const thisWeek = weekStart(now)
+  const buckets = new Map<number, number>()
+  for (let index = weeks - 1; index >= 0; index--) buckets.set(thisWeek - index * 7 * DAY, 0)
+  for (const time of times) {
+    const key = weekStart(time)
+    if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1)
+  }
+  let running = 0
+  return [...buckets.entries()].map(([start, stars]) => {
+    running += stars
+    return { week: new Date(start).toISOString().slice(0, 10), total: running }
+  })
+}
