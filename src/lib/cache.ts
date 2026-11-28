@@ -133,3 +133,38 @@ export async function cacheHealthy(): Promise<boolean> {
     return false
   }
 }
+
+/** Raw string read, for values that are not JSON-shaped (ETag bodies, snapshots). */
+export async function cacheGet(key: string): Promise<string | null> {
+  return read(key)
+}
+
+/** Raw string write with a TTL. */
+export async function cacheSet(key: string, value: string, ttlSeconds: number): Promise<void> {
+  await write(key, value, ttlSeconds)
+}
+
+/**
+ * Increments a counter and returns its new value. The TTL is set on the first increment, so the window is a
+ * fixed window from the first hit. Returns 0 (and never throws) when the store is unavailable.
+ */
+export async function increment(key: string, ttlSeconds: number): Promise<number> {
+  const r = client()
+  if (r) {
+    try {
+      const value = await r.incr(key)
+      if (value === 1) await r.expire(key, ttlSeconds)
+      return value
+    } catch {
+      return 0
+    }
+  }
+  const entry = memory.get(key)
+  if (entry && entry.expires > Date.now()) {
+    const value = Number.parseInt(entry.value, 10) + 1
+    memory.set(key, { value: String(value), expires: entry.expires })
+    return value
+  }
+  memory.set(key, { value: '1', expires: Date.now() + ttlSeconds * 1000 })
+  return 1
+}

@@ -8,8 +8,9 @@ export const authOptions: NextAuthOptions = {
     GitHub({
       clientId: process.env.GITHUB_ID ?? '',
       clientSecret: process.env.GITHUB_SECRET ?? '',
-      // public_repo is what the traffic and star endpoints need for public repositories you own
-      authorization: { params: { scope: 'read:user public_repo' } },
+      // `repo` is the only scope that grants read access to private and organisation repositories; the app only
+      // reads (traffic, stars, languages) and never writes. `read:user` covers the profile.
+      authorization: { params: { scope: 'read:user repo' } },
     }),
   ],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
