@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { acquire, cached, purge } from '@/lib/cache'
+
+beforeAll(() => {
+  delete process.env.REDIS_URL
+})
 
 describe('cached', () => {
   it('loads once and serves the stored value afterwards', async () => {

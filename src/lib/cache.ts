@@ -17,7 +17,7 @@ function client(): Redis | null {
     redis = null
     return redis
   }
-  redis = new Redis(url, { maxRetriesPerRequest: 2, enableOfflineQueue: false, lazyConnect: false })
+  redis = new Redis(url, { maxRetriesPerRequest: 2, connectTimeout: 3000 })
   redis.on('error', (error: Error) => console.error('redis:', error.message))
   return redis
 }
