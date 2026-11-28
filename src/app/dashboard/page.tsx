@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { DeleteDataButton, SignOutButton } from '@/components/AuthButtons'
+import { DeleteDataButton, PrivateAccessButton, SignOutButton } from '@/components/AuthButtons'
 import { RefreshButton } from '@/components/RefreshButton'
 import { CompareChart, CumulativeChart, LanguageChart, StarVelocityChart, TrafficChart } from '@/components/Charts'
 import { getAuth } from '@/lib/auth'
@@ -42,7 +42,7 @@ export default async function Dashboard({
   const { owner } = await searchParams
   let data: DashboardData
   try {
-    data = await loadDashboard(auth.token, auth.login, typeof owner === 'string' ? owner : undefined)
+    data = await loadDashboard(auth.token, auth.login, typeof owner === 'string' ? owner : undefined, auth.privateAccess)
   } catch (error) {
     if (error instanceof GitHubError && error.status === 401) {
       return (
@@ -94,6 +94,12 @@ export default async function Dashboard({
           <SignOutButton />
         </div>
       </header>
+
+      {!auth.privateAccess && (
+        <p className="notice">
+          Showing public repositories only. <PrivateAccessButton />
+        </p>
+      )}
 
       <nav className="owners" aria-label="Whose repositories to rank">
         <Link className={data.owner === 'all' ? 'owner active' : 'owner'} href={ownerHref('all')}>
