@@ -28,8 +28,8 @@ export default async function Dashboard({
         <header className="bar">
           <h1>Insightseer</h1>
         </header>
-        <section className="panel">
-          <h2>Slow down</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Slow down</h2>
           <p className="muted">
             You have loaded the dashboard too many times in the last minute. Wait a moment and try again — the
             results are cached, so reopening them does not cost GitHub requests.
@@ -51,8 +51,8 @@ export default async function Dashboard({
             <h1>Insightseer</h1>
             <SignOutButton />
           </header>
-          <section className="panel">
-            <h2>Session expired</h2>
+          <section className="panel nes-container is-rounded with-title">
+            <h2 className="title">Session expired</h2>
             <p className="muted">
               Your GitHub sign-in is no longer valid (the token was revoked or expired). Sign in again to continue.
             </p>
@@ -68,8 +68,8 @@ export default async function Dashboard({
           <h1>Insightseer</h1>
           <SignOutButton />
         </header>
-        <section className="panel">
-          <h2>{rateLimited ? 'GitHub is limiting requests' : 'GitHub did not answer'}</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">{rateLimited ? 'GitHub is limiting requests' : 'GitHub did not answer'}</h2>
           <p className="muted">
             {rateLimited
               ? 'GitHub limits how many requests one account can make an hour. Insightseer caches results, so try again in a few minutes — it should recover on its own.'
@@ -88,7 +88,7 @@ export default async function Dashboard({
       <header className="bar">
         <h1>Insightseer</h1>
         <div className="who">
-          {auth.image && <img src={auth.image} alt="" width={28} height={28} />}
+          {auth.image && <img className="nes-avatar is-rounded" src={auth.image} alt="" width={32} height={32} />}
           <span>{auth.login}</span>
           <RefreshButton />
           <SignOutButton />
@@ -102,66 +102,96 @@ export default async function Dashboard({
       )}
 
       <nav className="owners" aria-label="Whose repositories to rank">
-        <Link className={data.owner === 'all' ? 'owner active' : 'owner'} href={ownerHref('all')}>
+        <Link className={data.owner === 'all' ? 'nes-btn is-primary' : 'nes-btn'} href={ownerHref('all')}>
           All
         </Link>
         {data.owners.map((name) => (
-          <Link key={name} className={data.owner === name ? 'owner active' : 'owner'} href={ownerHref(name)}>
+          <Link key={name} className={data.owner === name ? 'nes-btn is-primary' : 'nes-btn'} href={ownerHref(name)}>
             {name}
           </Link>
         ))}
       </nav>
 
       <div className="cards">
-        <div className="card"><div className="label">Repositories</div><div className="value">{number.format(data.totals.repos)}</div></div>
-        <div className="card"><div className="label">Stars</div><div className="value">{number.format(data.totals.stars)}</div></div>
-        <div className="card"><div className="label">Forks</div><div className="value">{number.format(data.totals.forks)}</div></div>
-        <div className="card"><div className="label">Views, 14 days</div><div className="value">{number.format(data.totals.views14d)}</div></div>
-        <div className="card"><div className="label">Unique visitors</div><div className="value">{number.format(data.totals.uniques14d)}</div></div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon github is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Repositories</div>
+            <div className="value">{number.format(data.totals.repos)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon star is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Stars</div>
+            <div className="value">{number.format(data.totals.stars)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon trophy is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Forks</div>
+            <div className="value">{number.format(data.totals.forks)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon like is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Views, 14 days</div>
+            <div className="value">{number.format(data.totals.views14d)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon heart is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Unique visitors</div>
+            <div className="value">{number.format(data.totals.uniques14d)}</div>
+          </div>
+        </div>
       </div>
 
       <div className="grid">
-        <section className="panel">
-          <h2>Star velocity</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Star velocity</h2>
           <p className="hint">New stars a week across your repositories (newest star history of each of the top {data.detailed}).</p>
           <StarVelocityChart data={data.weeklyStars} />
         </section>
-        <section className="panel">
-          <h2>Growth</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Growth</h2>
           <p className="hint">Cumulative stars earned over time, from the star history Insightseer has seen.</p>
           <CumulativeChart data={data.cumulativeStars} />
         </section>
-        <section className="panel">
-          <h2>Traffic</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Traffic</h2>
           <p className="hint">
             Page views and unique visitors a day. The last 14 days come from GitHub; earlier days come from
-            Insightseer's own daily snapshot.
+            Insightseer&apos;s own daily snapshot.
           </p>
           {data.trafficHistory.length > 0 ? <TrafficChart data={data.trafficHistory} /> : <p className="muted">No traffic data available.</p>}
         </section>
-        <section className="panel">
-          <h2>Languages</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Languages</h2>
           <p className="hint">Share of code across your repositories.</p>
           {data.languages.length > 0 ? <LanguageChart data={data.languages} /> : <p className="muted">No language data.</p>}
         </section>
       </div>
 
       {data.compare.length > 1 && (
-        <section className="panel">
-          <h2>Repositories compared</h2>
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Repositories compared</h2>
           <p className="hint">New stars a week for the most-starred repositories.</p>
           <CompareChart data={data.compare} />
         </section>
       )}
 
-      <section className="panel">
-        <h2>Influence ranking</h2>
+      <section className="panel nes-container is-rounded with-title">
+        <h2 className="title">Influence ranking</h2>
         <p className="hint">
           Score = stars × {WEIGHTS.stars} + forks × {WEIGHTS.forks} + watchers × {WEIGHTS.watchers} + views × {WEIGHTS.views} + unique visitors × {WEIGHTS.uniques}.
           Forks per star shows how much of the interest turns into people building on the work.
         </p>
         <div className="table-wrap">
-          <table>
+          <table className="nes-table is-bordered ranking-table">
             <thead>
               <tr>
                 <th>#</th><th>Repository</th><th>Score</th><th>Stars</th><th>+30 d</th><th>Forks</th><th>Forks/star</th><th>Watchers</th><th>Views</th><th>Visitors</th>
@@ -193,8 +223,8 @@ export default async function Dashboard({
           </table>
         </div>
         <div className="actions">
-          <a className="button secondary" href={`/api/export?owner=${encodeURIComponent(data.owner)}`}>Export CSV</a>
-          <a className="button secondary" href={`/api/ranking?owner=${encodeURIComponent(data.owner)}`} target="_blank" rel="noreferrer">Share as image</a>
+          <a className="nes-btn" href={`/api/export?owner=${encodeURIComponent(data.owner)}`}>Export CSV</a>
+          <a className="nes-btn" href={`/api/ranking?owner=${encodeURIComponent(data.owner)}`} target="_blank" rel="noreferrer">Share as image</a>
           <DeleteDataButton />
         </div>
         <p className="notice">

@@ -13,12 +13,12 @@ export default async function Privacy() {
         <div className="who">{auth ? <SignOutButton /> : <SignInButton />}</div>
       </header>
 
-      <section className="panel">
-        <h2>What Insightseer reads</h2>
+      <section className="panel nes-container is-rounded with-title">
+        <h2 className="title">What Insightseer reads</h2>
         <p>
           To build the ranking, Insightseer uses your GitHub OAuth token to read, on your behalf:
         </p>
-        <ul>
+        <ul className="nes-list is-disc">
           <li>your profile (login, name, avatar),</li>
           <li>the public repositories you own or that belong to your organisations,</li>
           <li>for the most-starred of those: star history, the last 14 days of traffic, and language usage.</li>
@@ -32,10 +32,10 @@ export default async function Privacy() {
         </p>
       </section>
 
-      <section className="panel">
-        <h2>What is stored, and for how long</h2>
+      <section className="panel nes-container is-rounded with-title">
+        <h2 className="title">What is stored, and for how long</h2>
         <p>There is no database. Insightseer keeps these things in its cache (Redis, or process memory in development):</p>
-        <ul>
+        <ul className="nes-list is-disc">
           <li>GitHub responses, cached for 10 minutes to a day so that reopening the dashboard is free.</li>
           <li>ETag values and response bodies, kept up to 7 days so a refresh does not burn GitHub's request limit.</li>
           <li>A daily snapshot of your aggregate stars, forks and daily traffic, kept up to about a year (and evicted earlier under memory pressure).</li>
@@ -43,8 +43,8 @@ export default async function Privacy() {
         <p>The GitHub token lives only in an encrypted session cookie (eight hours) and is read on the server; it is never sent to the browser.</p>
       </section>
 
-      <section className="panel">
-        <h2>Deleting your data</h2>
+      <section className="panel nes-container is-rounded with-title">
+        <h2 className="title">Deleting your data</h2>
         <p>
           Use the <strong>Delete my data</strong> button on the dashboard to clear every cached item and snapshot
           for your account, then sign out. Revoking the OAuth app at{' '}
@@ -55,8 +55,8 @@ export default async function Privacy() {
         </p>
       </section>
 
-      <section className="panel">
-        <h2>Who runs it, and how to reach me</h2>
+      <section className="panel nes-container is-rounded with-title">
+        <h2 className="title">Who runs it, and how to reach me</h2>
         <p>
           Insightseer is a personal project run by the owner of ksztabert.eu. It is not a company service and has no
           advertising or analytics. Questions, access or deletion requests, and security reports:{' '}
