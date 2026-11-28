@@ -75,9 +75,18 @@ interface Detail {
   languages: Record<string, number>
 }
 
-export async function loadDashboard(token: string, login: string, owner?: string): Promise<Dashboard> {
+export async function loadDashboard(
+  token: string,
+  login: string,
+  owner?: string,
+  includePrivate = false,
+): Promise<Dashboard> {
   const prefix = cachePrefix(login)
-  const all = await cached(`${prefix}repos`, TTL.repos, () => listRepos(token, login))
+  // The list is cached per visibility, so signing in again with a narrower scope never reuses a list that held
+  // private repositories.
+  const all = await cached(`${prefix}repos:${includePrivate ? 'all' : 'public'}`, TTL.repos, () =>
+    listRepos(token, login, includePrivate),
+  )
 
   // A fork's stars rarely belong to its owner, so forks are left out of the ranking and only counted.
   const own = all.filter((repo) => !repo.fork)
