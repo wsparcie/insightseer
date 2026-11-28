@@ -16,17 +16,19 @@ export default async function Privacy() {
       <section className="panel">
         <h2>What Insightseer reads</h2>
         <p>
-          To build the ranking, Insightseer uses your GitHub OAuth token (scope <code>read:user</code> and{' '}
-          <code>repo</code>) to read, on your behalf:
+          To build the ranking, Insightseer uses your GitHub OAuth token to read, on your behalf:
         </p>
         <ul>
           <li>your profile (login, name, avatar),</li>
-          <li>the repositories you own, collaborate on, or can see through your organisations,</li>
+          <li>the public repositories you own or that belong to your organisations,</li>
           <li>for the most-starred of those: star history, the last 14 days of traffic, and language usage.</li>
         </ul>
         <p>
-          The <code>repo</code> scope grants read <em>and write</em> access to private repositories, because GitHub
-          does not offer a read-only scope for them. Insightseer never writes: it only issues read requests.
+          By default the token has the scopes <code>read:user</code> and <code>public_repo</code>. Private
+          repositories are included only if you press <strong>Include private repositories</strong>, which asks
+          GitHub for the <code>repo</code> scope. That scope grants read <em>and write</em> access to private
+          repositories, because GitHub does not offer a read-only scope for them. Insightseer never writes: it only
+          issues read requests. You can sign out and sign in again to go back to public repositories only.
         </p>
       </section>
 
@@ -50,6 +52,16 @@ export default async function Privacy() {
             GitHub → Settings → Applications
           </a>{' '}
           also stops Insightseer from reading your account again.
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>Who runs it, and how to reach me</h2>
+        <p>
+          Insightseer is a personal project run by the owner of ksztabert.eu. It is not a company service and has no
+          advertising or analytics. Questions, access or deletion requests, and security reports:{' '}
+          <a href="mailto:privacy@ksztabert.eu">privacy@ksztabert.eu</a>. Besides the button above, a deletion
+          request by e-mail is handled the same way: the cached data for your login is removed.
         </p>
       </section>
 

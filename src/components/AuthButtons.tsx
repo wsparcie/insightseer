@@ -2,9 +2,21 @@
 
 import { signIn, signOut } from 'next-auth/react'
 import { useState } from 'react'
+import { PRIVATE_SCOPE } from '@/lib/scope'
 
 export function SignInButton() {
   return <button onClick={() => signIn('github', { callbackUrl: '/dashboard' })}>Sign in with GitHub</button>
+}
+
+export function PrivateAccessButton() {
+  return (
+    <button
+      className="secondary"
+      onClick={() => signIn('github', { callbackUrl: '/dashboard' }, { scope: PRIVATE_SCOPE })}
+    >
+      Include private repositories
+    </button>
+  )
 }
 
 export function SignOutButton() {
