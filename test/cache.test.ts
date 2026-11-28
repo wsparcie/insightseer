@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { acquire, cached, purge } from '@/lib/cache'
 
-// No REDIS_URL here, so these run against the in-memory cache.
+// These test the in-memory cache. CI sets REDIS_URL for its services, so it is cleared before the cache is first
+// used (the client is created lazily).
+beforeAll(() => {
+  delete process.env.REDIS_URL
+})
+
 describe('cached', () => {
   it('loads once and serves the stored value afterwards', async () => {
     let calls = 0
