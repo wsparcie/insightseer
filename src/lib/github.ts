@@ -94,8 +94,9 @@ async function request<T>(
 }
 
 /**
- * Repositories the user can see: ones they own, ones they collaborate on and ones owned by their organisations,
- * public and private. The OAuth scope is `repo`, so private repositories are included when they are accessible.
+ * Repositories the user can see: ones they own and ones owned by their organisations, public and private. The
+ * OAuth scope is `repo`, so private repositories are included when they are accessible. Repositories merely
+ * collaborated on (owned by other people) are left out, so "whose to count" is only you and your organisations.
  */
 export async function listRepos(token: string, login: string): Promise<GitHubRepo[]> {
   const all: GitHubRepo[] = []
@@ -103,7 +104,7 @@ export async function listRepos(token: string, login: string): Promise<GitHubRep
     const batch = await request<GitHubRepo[]>(
       token,
       login,
-      `/user/repos?affiliation=owner,collaborator,organization_member&visibility=all&sort=pushed&per_page=100&page=${page}`,
+      `/user/repos?affiliation=owner,organization_member&visibility=all&sort=pushed&per_page=100&page=${page}`,
     )
     all.push(...batch)
     if (batch.length < 100) break
