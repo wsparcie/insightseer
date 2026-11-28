@@ -21,7 +21,9 @@ function client(): Redis | null {
     redis = null
     return redis
   }
-  redis = new Redis(url, { maxRetriesPerRequest: 2, enableOfflineQueue: false, lazyConnect: false })
+  // Commands wait in the offline queue while the connection is being made, so the first requests after a start
+  // are cached too; maxRetriesPerRequest makes them fail (and fall back to the loader) when Redis is really down.
+  redis = new Redis(url, { maxRetriesPerRequest: 2, connectTimeout: 3000 })
   // A cache outage must not take the dashboard down: errors are logged and calls fall back to the loader.
   redis.on('error', (error: Error) => console.error('redis:', error.message))
   return redis
