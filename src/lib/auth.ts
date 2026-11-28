@@ -2,19 +2,23 @@ import { cookies } from 'next/headers'
 import type { NextAuthOptions } from 'next-auth'
 import { decode } from 'next-auth/jwt'
 import GitHub from 'next-auth/providers/github'
+import { DEFAULT_SCOPE, hasPrivateAccess } from './scope'
 
 export const authOptions: NextAuthOptions = {
   providers: [
     GitHub({
       clientId: process.env.GITHUB_ID ?? '',
       clientSecret: process.env.GITHUB_SECRET ?? '',
-      authorization: { params: { scope: 'read:user repo' } },
+      authorization: { params: { scope: DEFAULT_SCOPE } },
     }),
   ],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   callbacks: {
     async jwt({ token, account, profile }) {
-      if (account?.access_token) token.accessToken = account.access_token
+      if (account?.access_token) {
+        token.accessToken = account.access_token
+        token.scope = account.scope ?? ''
+      }
       if (profile && typeof (profile as { login?: unknown }).login === 'string') {
         token.login = (profile as { login: string }).login
       }
@@ -28,6 +32,7 @@ export interface Auth {
   name: string | null
   image: string | null
   token: string
+  privateAccess: boolean
 }
 
 export async function getAuth(): Promise<Auth | null> {
@@ -46,5 +51,6 @@ export async function getAuth(): Promise<Auth | null> {
     name: typeof jwt.name === 'string' ? jwt.name : null,
     image: typeof jwt.picture === 'string' ? jwt.picture : null,
     token,
+    privateAccess: hasPrivateAccess(jwt.scope),
   }
 }

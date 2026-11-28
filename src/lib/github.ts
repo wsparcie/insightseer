@@ -89,13 +89,13 @@ async function request<T>(
   return JSON.parse(text) as T
 }
 
-export async function listRepos(token: string, login: string): Promise<GitHubRepo[]> {
+export async function listRepos(token: string, login: string, includePrivate = false): Promise<GitHubRepo[]> {
   const all: GitHubRepo[] = []
   for (let page = 1; page <= 10; page++) {
     const batch = await request<GitHubRepo[]>(
       token,
       login,
-      `/user/repos?affiliation=owner,organization_member&visibility=all&sort=pushed&per_page=100&page=${page}`,
+      `/user/repos?affiliation=owner,organization_member&visibility=${includePrivate ? 'all' : 'public'}&sort=pushed&per_page=100&page=${page}`,
     )
     all.push(...batch)
     if (batch.length < 100) break
