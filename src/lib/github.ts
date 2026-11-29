@@ -40,9 +40,6 @@ interface Stargazer {
   starred_at: string
 }
 
-// The ETag body cache outlives the short-lived `cached()` layer: it is keyed per user and only touched here, so
-// a "Refresh data" clears the cached() entries but `request` can then revalidate with If-None-Match. A 304 does
-// not count against GitHub's rate limit, so refreshing unchanged data is free.
 const ETAG_TTL = 7 * 24 * 60 * 60
 
 async function request<T>(
@@ -75,7 +72,6 @@ async function request<T>(
   if (response.status === 304) {
     const body = await cacheGet(bodyKey)
     if (body !== null) return JSON.parse(body) as T
-    // The body fell out of the cache but the ETag stayed; refetch without the condition.
     const retry = await fetchOnce(false)
     if (!retry.ok) throw new GitHubError(retry.status, `GitHub ${retry.status} for ${path.split('?')[0]}`)
     return (await retry.json()) as T
@@ -93,11 +89,6 @@ async function request<T>(
   return JSON.parse(text) as T
 }
 
-/**
- * Repositories the user can see: ones they own and ones owned by their organisations. Private repositories are
- * included only when the token has the `repo` scope (includePrivate); otherwise just the public ones. Repositories merely
- * collaborated on (owned by other people) are left out, so "whose to count" is only you and your organisations.
- */
 export async function listRepos(token: string, login: string, includePrivate = false): Promise<GitHubRepo[]> {
   const all: GitHubRepo[] = []
   for (let page = 1; page <= 10; page++) {
@@ -112,10 +103,6 @@ export async function listRepos(token: string, login: string, includePrivate = f
   return all
 }
 
-/**
- * Views of the last 14 days. GitHub shares them only with people who can push to the repository, so a 403 or
- * 404 means "not available" and is reported as null instead of failing the dashboard.
- */
 export async function repoTraffic(
   token: string,
   login: string,
@@ -130,10 +117,6 @@ export async function repoTraffic(
   }
 }
 
-/**
- * Star timestamps, oldest first, for the newest `maxPages` pages (100 stars each). That is the full history for
- * repositories with `maxPages * 100` stars or fewer, and a long recent window for the rest.
- */
 export async function starHistory(
   token: string,
   login: string,
@@ -159,7 +142,6 @@ export async function starHistory(
   return stamps
 }
 
-/** Bytes of code per language. */
 export async function repoLanguages(
   token: string,
   login: string,

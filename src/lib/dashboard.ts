@@ -12,8 +12,6 @@ import { mapLimit } from './pool'
 import { forkToStarRatio, influenceScore } from './score'
 import { cumulativeStars, starVelocity } from './velocity'
 
-// Details (traffic, star history, languages) cost three requests per repository, so they are fetched only for
-// the repositories most likely to matter.
 const DETAIL_LIMIT = 30
 const CONCURRENCY = 5
 const HISTORY_DAYS = 90
@@ -21,7 +19,6 @@ const COMPARE_REPOS = 6
 
 const TTL = { repos: 10 * 60, traffic: 60 * 60, stars: 60 * 60, languages: 24 * 60 * 60 }
 
-/** How many pages (100 stars each) of star history to fetch per detailed repository. */
 const STAR_HISTORY_PAGES = () => {
   const parsed = Number.parseInt(process.env.STAR_HISTORY_PAGES ?? '', 10)
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 10
@@ -51,9 +48,7 @@ export interface RepoRow {
 export interface Dashboard {
   login: string
   generatedAt: string
-  /** every owner (the signed-in user and their organisations) whose repositories are shown */
   owners: string[]
-  /** the owner selected by the user, or 'all' */
   owner: string
   rows: RepoRow[]
   skippedForks: number
@@ -82,13 +77,10 @@ export async function loadDashboard(
   includePrivate = false,
 ): Promise<Dashboard> {
   const prefix = cachePrefix(login)
-  // The list is cached per visibility, so signing in again with a narrower scope never reuses a list that held
-  // private repositories.
   const all = await cached(`${prefix}repos:${includePrivate ? 'all' : 'public'}`, TTL.repos, () =>
     listRepos(token, login, includePrivate),
   )
 
-  // A fork's stars rarely belong to its owner, so forks are left out of the ranking and only counted.
   const own = all.filter((repo) => !repo.fork)
 
   const ownerSet = new Set<string>(own.map((repo) => repo.owner.login))
@@ -191,7 +183,6 @@ export async function loadDashboard(
   const otherBytes = sortedLanguages.slice(8).reduce((sum, [, bytes]) => sum + bytes, 0)
   if (otherBytes > 0) top.push(['Other', otherBytes])
 
-  // Comparison chart: the weekly star series of the most-starred repositories.
   const compare = detailTargets
     .filter((repo) => (details.get(repo.name)?.stars?.length ?? 0) > 0)
     .slice(0, COMPARE_REPOS)
@@ -200,7 +191,6 @@ export async function loadDashboard(
       return { name: repo.name, series: starVelocity(stars, now).weekly }
     })
 
-  // Traffic history: merge the live 14 days with whatever daily snapshots survive from earlier loads.
   const merged = new Map<string, DailyTrafficPoint>()
   for (const snapshot of await readSnapshots(login, HISTORY_DAYS)) {
     for (const point of snapshot.daily) merged.set(point.day, point)

@@ -1,8 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { acquire, cacheGet, cacheSet, cached, increment, purge } from '@/lib/cache'
 
-// These test the in-memory cache. CI sets REDIS_URL for its services, so it is cleared before the cache is first
-// used (the client is created lazily).
 beforeAll(() => {
   delete process.env.REDIS_URL
 })

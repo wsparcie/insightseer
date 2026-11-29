@@ -5,9 +5,7 @@ import { cachePrefix } from '@/lib/dashboard'
 
 export const dynamic = 'force-dynamic'
 
-/** Drops the signed-in user's cached GitHub data so the next load fetches it again. Once a minute per user. */
 export async function POST(request: Request) {
-  // A same-site check on top of the session cookie's SameSite=Lax
   const origin = request.headers.get('origin')
   if (origin && origin !== new URL(request.url).origin) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })

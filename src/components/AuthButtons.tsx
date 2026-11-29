@@ -12,7 +12,6 @@ export function SignInButton() {
   )
 }
 
-/** Signs in again asking for the repo scope, which is what lets Insightseer read private repositories. */
 export function PrivateAccessButton() {
   return (
     <button
