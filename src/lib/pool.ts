@@ -1,4 +1,3 @@
-/** Runs `worker` over `items` with at most `limit` running at once, keeping the order of the results. */
 export async function mapLimit<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length)
   let next = 0

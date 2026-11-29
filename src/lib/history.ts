@@ -1,12 +1,5 @@
 import { cacheGet, cacheSet } from './cache'
 
-// GitHub only shares the last 14 days of traffic. To keep a longer view, the dashboard records a daily snapshot
-// (aggregate stars, forks and per-day traffic) that survives the 14-day window and is merged back into the
-// traffic chart on later loads. Snapshots are best-effort: they live in the same bounded cache and may be evicted.
-//
-// Snapshots use their own key prefix (not cachePrefix) so "Refresh data" clears the short-lived GitHub responses
-// without discarding history; only "Delete my data" removes snapshots.
-
 export interface DailyTrafficPoint {
   day: string
   views: number
@@ -14,7 +7,6 @@ export interface DailyTrafficPoint {
 }
 
 export interface Snapshot {
-  /** YYYY-MM-DD the snapshot was recorded */
   date: string
   stars: number
   forks: number
@@ -22,7 +14,6 @@ export interface Snapshot {
   daily: DailyTrafficPoint[]
 }
 
-// ~13 months. The Redis instance is bounded (64 MB, allkeys-lru), so this is an upper bound, not a guarantee.
 const SNAPSHOT_TTL = 400 * 24 * 60 * 60
 
 const DAY = 24 * 60 * 60 * 1000
@@ -43,7 +34,6 @@ export async function recordSnapshot(login: string, snapshot: Snapshot): Promise
   await cacheSet(snapshotKey(login, snapshot.date), JSON.stringify(snapshot), SNAPSHOT_TTL)
 }
 
-/** Snapshots for the `days` days ending today, oldest first. Days without a snapshot are simply absent. */
 export async function readSnapshots(login: string, days: number): Promise<Snapshot[]> {
   const out: Snapshot[] = []
   const now = Date.now()
@@ -54,7 +44,6 @@ export async function readSnapshots(login: string, days: number): Promise<Snapsh
     try {
       out.push(JSON.parse(raw) as Snapshot)
     } catch {
-      // ignore a corrupt snapshot
     }
   }
   return out
