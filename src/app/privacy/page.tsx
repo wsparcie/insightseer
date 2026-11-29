@@ -19,7 +19,7 @@ export default async function Privacy() {
           To build the ranking, Insightseer uses your GitHub OAuth token to read, on your behalf:
         </p>
         <ul className="nes-list is-disc">
-          <li>your GitHub login (your name, e-mail and avatar are not kept),</li>
+          <li>your GitHub login (your name and e-mail are not kept; your avatar is only shown to you from the session cookie),</li>
           <li>the public repositories you own or that belong to your organisations,</li>
           <li>for the most-starred of those: star history, the last 14 days of traffic, and language usage.</li>
         </ul>
