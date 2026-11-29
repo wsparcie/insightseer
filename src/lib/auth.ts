@@ -2,6 +2,7 @@ import { cookies } from 'next/headers'
 import type { NextAuthOptions } from 'next-auth'
 import { decode } from 'next-auth/jwt'
 import GitHub from 'next-auth/providers/github'
+import { safeRedirect } from './redirect'
 import { DEFAULT_SCOPE, hasPrivateAccess } from './scope'
 
 export const authOptions: NextAuthOptions = {
@@ -17,6 +18,7 @@ export const authOptions: NextAuthOptions = {
   ],
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   callbacks: {
+    redirect: ({ url, baseUrl }) => safeRedirect(url, baseUrl),
     // The GitHub token lives only in the encrypted session cookie and is read on the server (getAuth).
     // It is deliberately not copied into `session`, which /api/auth/session sends to the browser.
     async jwt({ token, account, profile }) {
