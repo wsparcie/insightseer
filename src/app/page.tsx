@@ -9,7 +9,8 @@ export default async function Home() {
   if (await getAuth()) redirect('/dashboard')
   return (
     <main>
-      <section className="hero">
+      <section className="hero nes-container is-rounded is-centered">
+        <p className="eyebrow">8-bit GitHub analytics</p>
         <h1>Insightseer</h1>
         <p>
           See which of your repositories people actually care about: stars over time, how many forks turn into
@@ -18,7 +19,7 @@ export default async function Home() {
         <SignInButton />
         <p className="notice">
           Insightseer asks GitHub for your profile and the repositories you can access — public and private, yours
-          and your organisations'. It only reads, never writes, and keeps a short daily snapshot of your totals in
+          and your organisations&apos;. It only reads, never writes, and keeps a short daily snapshot of your totals in
           its cache. See the <Link href="/privacy">privacy policy</Link>.
         </p>
       </section>
