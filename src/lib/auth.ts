@@ -26,7 +26,6 @@ export const authOptions: NextAuthOptions = {
       }
       delete token.name
       delete token.email
-      delete token.picture
       return token
     },
   },
@@ -34,6 +33,7 @@ export const authOptions: NextAuthOptions = {
 
 export interface Auth {
   login: string
+  image: string | null
   token: string
   privateAccess: boolean
 }
@@ -51,6 +51,7 @@ export async function getAuth(): Promise<Auth | null> {
   if (!jwt || !token || !login) return null
   return {
     login,
+    image: typeof jwt.picture === 'string' ? jwt.picture : null,
     token,
     privateAccess: hasPrivateAccess(jwt.scope),
   }
