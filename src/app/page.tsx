@@ -20,7 +20,8 @@ export default async function Home() {
         <p className="notice">
           Insightseer asks GitHub for your profile and the repositories you can access — public and private, yours
           and your organisations&apos;. It only reads, never writes, and keeps a short daily snapshot of your totals in
-          its cache. See the <Link href="/privacy">privacy policy</Link>.
+          its cache. Before signing in, read the{' '}
+          <Link href="/privacy">privacy policy</Link>.
         </p>
       </section>
     </main>
