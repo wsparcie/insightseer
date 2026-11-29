@@ -5,7 +5,6 @@ import { snapshotPrefix } from '@/lib/history'
 
 export const dynamic = 'force-dynamic'
 
-/** Clears every cached item and snapshot for the signed-in user (there is no database). */
 export async function POST(request: Request) {
   const origin = request.headers.get('origin')
   if (origin && origin !== new URL(request.url).origin) {

@@ -1,7 +1,5 @@
 const isProd = process.env.NODE_ENV === 'production'
 
-// Next injects small inline scripts and styles, so the CSP allows 'unsafe-inline'; everything else is same-origin
-// except GitHub avatars.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,

@@ -3,23 +3,16 @@ const DAY = 24 * 60 * 60 * 1000
 export interface StarVelocity {
   last7: number
   last30: number
-  /** stars per week over the last 30 days compared with the 30 days before: above 1 means speeding up */
   momentum: number | null
-  /** weekly counts, oldest first, ending with the current week */
   weekly: { week: string; stars: number }[]
 }
 
 function weekStart(time: number): number {
-  // Monday 00:00 UTC
   const date = new Date(time)
   const day = (date.getUTCDay() + 6) % 7
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - day * DAY
 }
 
-/**
- * Star momentum from the timestamps of the most recent stars. `weeks` weekly buckets are always returned
- * (zeros included) so that charts of several repositories line up and can be added together.
- */
 export function starVelocity(starredAt: string[], now: number, weeks = 8): StarVelocity {
   const times = starredAt.map((value) => Date.parse(value)).filter((value) => Number.isFinite(value))
 
@@ -46,21 +39,15 @@ export function starVelocity(starredAt: string[], now: number, weeks = 8): StarV
   }
 }
 
-/** Page of the stargazers list that holds the newest stars, 100 to a page. */
 export function lastStarPage(totalStars: number, perPage = 100): number {
   return Math.max(1, Math.ceil(totalStars / perPage))
 }
 
 export interface CumulativePoint {
   week: string
-  /** running total of stars earned up to and including this week, oldest first */
   total: number
 }
 
-/**
- * A cumulative (running-total) view of stars earned per week, for the "growth" chart. Buckets always cover the
- * whole requested range (zeros included) so a single repository and the combined portfolio line up.
- */
 export function cumulativeStars(starredAt: string[], now: number, weeks = 26): CumulativePoint[] {
   const times = starredAt.map((value) => Date.parse(value)).filter((value) => Number.isFinite(value))
   const thisWeek = weekStart(now)
