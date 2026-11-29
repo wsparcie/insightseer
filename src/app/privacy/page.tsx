@@ -19,7 +19,7 @@ export default async function Privacy() {
           To build the ranking, Insightseer uses your GitHub OAuth token to read, on your behalf:
         </p>
         <ul className="nes-list is-disc">
-          <li>your profile (login, name, avatar),</li>
+          <li>your GitHub login (your name, e-mail and avatar are not kept),</li>
           <li>the public repositories you own or that belong to your organisations,</li>
           <li>for the most-starred of those: star history, the last 14 days of traffic, and language usage.</li>
         </ul>
@@ -40,7 +40,7 @@ export default async function Privacy() {
           <li>ETag values and response bodies, kept up to 7 days so a refresh does not burn GitHub's request limit.</li>
           <li>A daily snapshot of your aggregate stars, forks and daily traffic, kept up to about a year (and evicted earlier under memory pressure).</li>
         </ul>
-        <p>The GitHub token lives only in an encrypted session cookie (eight hours) and is read on the server; it is never sent to the browser.</p>
+        <p>The GitHub token and your login live only in an encrypted session cookie (eight hours) and are read on the server; the token is never sent to the browser. IP addresses and browser details are not stored by the application or written to its logs.</p>
       </section>
 
       <section className="panel nes-container is-rounded with-title">
