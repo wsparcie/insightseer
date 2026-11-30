@@ -21,7 +21,7 @@ work, and the traffic GitHub only shows to owners.
 ## Stack
 
 Next.js (App Router) and TypeScript, NextAuth.js (GitHub OAuth), the GitHub REST API, Redis for the cache,
-Recharts. There is no database — snapshots live in the same cache. Forks are left out of the ranking, and details
+Recharts. There is no database, snapshots live in the same cache. Forks are left out of the ranking, and details
 (traffic, star history, languages) are fetched for the 30 most-starred repositories to stay far from GitHub's
 5,000 requests an hour.
 

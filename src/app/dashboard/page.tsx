@@ -12,7 +12,7 @@ import { WEIGHTS } from '@/lib/score'
 export const dynamic = 'force-dynamic'
 
 const number = new Intl.NumberFormat('en')
-const orDash = (value: number | null) => (value === null ? '–' : number.format(value))
+const orDash = (value: number | null) => (value === null ? '-' : number.format(value))
 
 export default async function Dashboard({
   searchParams,
@@ -31,7 +31,7 @@ export default async function Dashboard({
         <section className="panel nes-container is-rounded with-title">
           <h2 className="title">Slow down</h2>
           <p className="muted">
-            You have loaded the dashboard too many times in the last minute. Wait a moment and try again — the
+            You have loaded the dashboard too many times in the last minute. Wait a moment and try again, the
             results are cached, so reopening them does not cost GitHub requests.
           </p>
         </section>
@@ -72,7 +72,7 @@ export default async function Dashboard({
           <h2 className="title">{rateLimited ? 'GitHub is limiting requests' : 'GitHub did not answer'}</h2>
           <p className="muted">
             {rateLimited
-              ? 'GitHub limits how many requests one account can make an hour. Insightseer caches results, so try again in a few minutes — it should recover on its own.'
+              ? 'GitHub limits how many requests one account can make an hour. Insightseer caches results, so try again in a few minutes, it should recover on its own.'
               : 'GitHub could not be reached. This is usually temporary; try again in a moment.'}
           </p>
           <RefreshButton />
@@ -211,9 +211,9 @@ export default async function Dashboard({
                   </td>
                   <td><strong>{number.format(row.score)}</strong></td>
                   <td>{number.format(row.stars)}</td>
-                  <td className={row.starsLast30 ? 'up' : 'muted'}>{row.starsLast30 === null ? '–' : `+${row.starsLast30}`}</td>
+                  <td className={row.starsLast30 ? 'up' : 'muted'}>{row.starsLast30 === null ? '-' : `+${row.starsLast30}`}</td>
                   <td>{number.format(row.forks)}</td>
-                  <td>{row.ratio === null ? '–' : row.ratio.toFixed(2)}</td>
+                  <td>{row.ratio === null ? '-' : row.ratio.toFixed(2)}</td>
                   <td>{number.format(row.watchers)}</td>
                   <td>{orDash(row.views14d)}</td>
                   <td>{orDash(row.uniques14d)}</td>
