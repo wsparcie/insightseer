@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer className="notice disclaimer">Beta version. A student and hobby project with no uptime or continuity guarantees. Data may be deleted and features changed without notice.</footer>
+      </body>
     </html>
   )
 }
