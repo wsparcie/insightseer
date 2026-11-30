@@ -18,7 +18,7 @@ export default async function Home() {
         </p>
         <SignInButton />
         <p className="notice">
-          Insightseer asks GitHub for your profile and the repositories you can access — public and private, yours
+          Insightseer asks GitHub for your profile and the repositories you can access, public and private, yours
           and your organisations&apos;. It only reads, never writes, and keeps a short daily snapshot of your totals in
           its cache. Before signing in, read the{' '}
           <Link href="/privacy">privacy policy</Link>.
