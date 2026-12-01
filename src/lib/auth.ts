@@ -13,6 +13,7 @@ export const authOptions: NextAuthOptions = {
       authorization: { params: { scope: DEFAULT_SCOPE } },
     }),
   ],
+  pages: { signIn: '/', error: '/' },
   session: { strategy: 'jwt', maxAge: 8 * 60 * 60 },
   callbacks: {
     redirect: ({ url, baseUrl }) => safeRedirect(url, baseUrl),
