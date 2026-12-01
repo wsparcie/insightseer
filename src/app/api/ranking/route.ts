@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const data = await loadDashboard(auth.token, auth.login, owner ?? undefined, auth.privateAccess)
 
   const top = data.rows.slice(0, 10)
-  const title = `Insightseer — ${auth.login}`
+  const title = `Insightseer: ${auth.login}`
   const height = PAD + 40 + 24 + ROW + top.length * ROW + PAD
 
   const number = new Intl.NumberFormat('en')

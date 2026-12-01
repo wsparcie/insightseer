@@ -18,10 +18,18 @@ export default async function Home() {
         </p>
         <SignInButton />
         <p className="notice">
-          Insightseer asks GitHub for your profile and the repositories you can access — public and private, yours
-          and your organisations&apos;. It only reads, never writes, and keeps a short daily snapshot of your totals in
-          its cache. Before signing in, read the{' '}
-          <Link href="/privacy">privacy policy</Link>.
+          Insightseer is a beta student and hobby project. You sign in on github.com, not here: this site never sees
+          your GitHub password. By default it asks GitHub only for your profile and your public repositories, and it
+          only reads. Private repositories are a separate opt-in after you sign in. It keeps a short daily snapshot
+          of your totals in its cache. You can revoke access at any time in your{' '}
+          <a href="https://github.com/settings/applications" rel="noopener noreferrer">
+            GitHub application settings
+          </a>
+          . Read the <Link href="/privacy">privacy policy</Link> or inspect the{' '}
+          <a href="https://github.com/wsparcie/insightseer" rel="noopener noreferrer">
+            source code
+          </a>
+          .
         </p>
       </section>
     </main>
