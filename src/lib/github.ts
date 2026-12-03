@@ -36,6 +36,42 @@ export interface TrafficViews {
   views: { timestamp: string; count: number; uniques: number }[]
 }
 
+export interface GitHubUser {
+  login: string
+  name: string | null
+  bio: string | null
+  company: string | null
+  location: string | null
+  blog: string
+  twitter_username: string | null
+  avatar_url: string
+  html_url: string
+  followers: number
+  following: number
+  public_repos: number
+  public_gists: number
+  created_at: string
+}
+
+export interface GitHubOrg {
+  login: string
+  avatar_url: string
+  html_url: string
+  description: string | null
+}
+
+export interface ContributionStats {
+  /** the number GitHub shows as "contributions in the last year" */
+  totalContributions: number
+  commits: number
+  pullRequests: number
+  pullRequestReviews: number
+  issues: number
+  repositoriesContributedTo: number
+  /** one entry per day of the year, oldest first, zeros included */
+  days: { day: string; count: number }[]
+}
+
 interface Stargazer {
   starred_at: string
 }
@@ -149,4 +185,93 @@ export async function repoLanguages(
   repo: string,
 ): Promise<Record<string, number>> {
   return request<Record<string, number>>(token, login, `/repos/${owner}/${repo}/languages`)
+}
+
+/** The signed-in user's public profile (followers, following, gists, …). */
+export async function currentUser(token: string, login: string): Promise<GitHubUser> {
+  return request<GitHubUser>(token, login, '/user')
+}
+
+/** Organisations the user belongs to (public ones without the read:org scope). */
+export async function userOrgs(token: string, login: string): Promise<GitHubOrg[]> {
+  return request<GitHubOrg[]>(token, login, '/user/orgs?per_page=100')
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+interface GraphQLResult {
+  data: {
+    viewer: {
+      contributionsCollection: {
+        totalCommitContributions: number
+        totalIssueContributions: number
+        totalPullRequestContributions: number
+        totalPullRequestReviewContributions: number
+        totalRepositoriesWithContributedCommits: number
+        contributionCalendar: {
+          totalContributions: number
+          weeks: { contributionDays: { date: string; contributionCount: number }[] }[]
+        }
+      }
+    }
+  }
+  errors?: { message: string }[]
+}
+
+/**
+ * A year of contribution data — the numbers GitHub shows on a profile ("contributions in the last year" and the
+ * activity breakdown). Only available through the GraphQL API, which uses the same token as the REST calls.
+ */
+export async function contributionStats(token: string): Promise<ContributionStats> {
+  const now = Date.now()
+  const from = new Date(now - 365 * DAY_MS).toISOString().slice(0, 10)
+  const to = new Date(now).toISOString().slice(0, 10)
+  const query = `query {
+  viewer {
+    contributionsCollection(from: "${from}", to: "${to}") {
+      totalCommitContributions
+      totalIssueContributions
+      totalPullRequestContributions
+      totalPullRequestReviewContributions
+      totalRepositoriesWithContributedCommits
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}`
+  const response = await fetch(`${API}/graphql`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'insightseer',
+    },
+    body: JSON.stringify({ query }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new GitHubError(response.status, `GitHub ${response.status} for /graphql`)
+  const result = (await response.json()) as GraphQLResult
+  if (result.errors && result.errors.length > 0) {
+    throw new GitHubError(502, result.errors[0]?.message ?? 'GitHub GraphQL error')
+  }
+  const collection = result.data.viewer.contributionsCollection
+  const days: { day: string; count: number }[] = []
+  for (const week of collection.contributionCalendar.weeks) {
+    for (const day of week.contributionDays) {
+      days.push({ day: day.date, count: day.contributionCount })
+    }
+  }
+  return {
+    totalContributions: collection.contributionCalendar.totalContributions,
+    commits: collection.totalCommitContributions,
+    pullRequests: collection.totalPullRequestContributions,
+    pullRequestReviews: collection.totalPullRequestReviewContributions,
+    issues: collection.totalIssueContributions,
+    repositoriesContributedTo: collection.totalRepositoriesWithContributedCommits,
+    days,
+  }
 }

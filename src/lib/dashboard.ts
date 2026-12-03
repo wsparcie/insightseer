@@ -1,11 +1,17 @@
 import { cached } from './cache'
 import {
+  contributionStats,
+  currentUser,
+  type ContributionStats,
+  type GitHubOrg,
   type GitHubRepo,
+  type GitHubUser,
   listRepos,
   repoLanguages,
   repoTraffic,
   starHistory,
   type TrafficViews,
+  userOrgs,
 } from './github'
 import { readSnapshots, recordSnapshot, todayString, type DailyTrafficPoint } from './history'
 import { mapLimit } from './pool'
@@ -17,7 +23,15 @@ const CONCURRENCY = 5
 const HISTORY_DAYS = 90
 const COMPARE_REPOS = 6
 
-const TTL = { repos: 10 * 60, traffic: 60 * 60, stars: 60 * 60, languages: 24 * 60 * 60 }
+const TTL = {
+  repos: 10 * 60,
+  traffic: 60 * 60,
+  stars: 60 * 60,
+  languages: 24 * 60 * 60,
+  profile: 24 * 60 * 60,
+  orgs: 24 * 60 * 60,
+  contributions: 24 * 60 * 60,
+}
 
 const STAR_HISTORY_PAGES = () => {
   const parsed = Number.parseInt(process.env.STAR_HISTORY_PAGES ?? '', 10)
@@ -45,6 +59,24 @@ export interface RepoRow {
   private: boolean
 }
 
+export interface Profile {
+  name: string | null
+  bio: string | null
+  company: string | null
+  location: string | null
+  blog: string
+  twitter: string | null
+  avatarUrl: string
+  url: string
+  createdAt: string
+  followers: number
+  following: number
+  publicRepos: number
+  publicGists: number
+  /** stars across everything the user owns (all orgs, not just the selected owner) */
+  starsEarned: number
+}
+
 export interface Dashboard {
   login: string
   generatedAt: string
@@ -52,6 +84,9 @@ export interface Dashboard {
   owner: string
   rows: RepoRow[]
   skippedForks: number
+  profile: Profile | null
+  organizations: { login: string; avatarUrl: string; url: string; description: string | null }[]
+  contributions: ContributionStats | null
   totals: { repos: number; stars: number; forks: number; views14d: number; uniques14d: number }
   weeklyStars: { week: string; stars: number }[]
   cumulativeStars: { week: string; total: number }[]
@@ -82,6 +117,42 @@ export async function loadDashboard(
   )
 
   const own = all.filter((repo) => !repo.fork)
+
+  // Profile, organisations and a year of contributions are supplementary: if GitHub refuses any of them the
+  // ranking still works. Loaders resolve to null on failure so the null is cached too and not retried every load.
+  const [profileRaw, orgsRaw, contributions] = await Promise.all([
+    cached<GitHubUser | null>(`${prefix}profile`, TTL.profile, () => currentUser(token, login).catch(() => null)),
+    cached<GitHubOrg[] | null>(`${prefix}orgs`, TTL.orgs, () => userOrgs(token, login).catch(() => null)),
+    cached<ContributionStats | null>(`${prefix}contrib`, TTL.contributions, () =>
+      contributionStats(token).catch(() => null),
+    ),
+  ])
+
+  const profile: Profile | null = profileRaw
+    ? {
+        name: profileRaw.name,
+        bio: profileRaw.bio,
+        company: profileRaw.company,
+        location: profileRaw.location,
+        blog: profileRaw.blog,
+        twitter: profileRaw.twitter_username,
+        avatarUrl: profileRaw.avatar_url,
+        url: profileRaw.html_url,
+        createdAt: profileRaw.created_at,
+        followers: profileRaw.followers,
+        following: profileRaw.following,
+        publicRepos: profileRaw.public_repos,
+        publicGists: profileRaw.public_gists,
+        starsEarned: own.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+      }
+    : null
+
+  const organizations = (orgsRaw ?? []).map((org) => ({
+    login: org.login,
+    avatarUrl: org.avatar_url,
+    url: org.html_url,
+    description: org.description,
+  }))
 
   const ownerSet = new Set<string>(own.map((repo) => repo.owner.login))
   ownerSet.add(login)
@@ -215,6 +286,9 @@ export async function loadDashboard(
     owner: owner && owner !== 'all' ? owner : 'all',
     rows,
     skippedForks: all.length - own.length,
+    profile,
+    organizations,
+    contributions,
     totals,
     weeklyStars: [...weekly.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([week, stars]) => ({ week, stars })),
     cumulativeStars: cumulativeStars(allStars, now),
