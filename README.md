@@ -16,6 +16,10 @@ work, and the traffic GitHub only shows to owners.
   come from GitHub; earlier days come from a daily snapshot Insightseer keeps in its cache.
 - **Languages**: the spread of code across your repositories.
 - **Repositories compared**: weekly stars for the most-starred repositories side by side.
+- **Your GitHub profile**: followers, following, public repositories and gists, the stars you have earned, and the
+  organisations you belong to.
+- **Contribution activity**: the last year of contributions as a GitHub-style heatmap, with the breakdown GitHub
+  shows on a profile — commits, pull requests, reviews, issues and repositories contributed to.
 - **Export and share**: download the ranking as CSV, or open it as a shareable image (SVG).
 
 ## Stack
@@ -23,7 +27,8 @@ work, and the traffic GitHub only shows to owners.
 Next.js (App Router) and TypeScript, NextAuth.js (GitHub OAuth), the GitHub REST API, Redis for the cache,
 Recharts. There is no database, snapshots live in the same cache. Forks are left out of the ranking, and details
 (traffic, star history, languages) are fetched for the 30 most-starred repositories to stay far from GitHub's
-5,000 requests an hour.
+5,000 requests an hour. The profile, organisations and the year of contribution activity come from the REST
+`/user` and `/user/orgs` endpoints plus one GraphQL `contributionsCollection` query.
 
 ## Run it
 

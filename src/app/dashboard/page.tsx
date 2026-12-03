@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { DeleteDataButton, PrivateAccessButton, SignOutButton } from '@/components/AuthButtons'
 import { RefreshButton } from '@/components/RefreshButton'
 import { CompareChart, CumulativeChart, LanguageChart, StarVelocityChart, TrafficChart } from '@/components/Charts'
+import { ContributionCalendar } from '@/components/ContributionCalendar'
 import { getAuth } from '@/lib/auth'
 import { type Dashboard as DashboardData, loadDashboard } from '@/lib/dashboard'
 import { GitHubError } from '@/lib/github'
@@ -13,6 +14,18 @@ export const dynamic = 'force-dynamic'
 
 const number = new Intl.NumberFormat('en')
 const orDash = (value: number | null) => (value === null ? '-' : number.format(value))
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString('en-GB', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
+const websiteHref = (value: string) => (/^https?:\/\//i.test(value) ? value : `https://${value}`)
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="stat">
+      <div className="stat-value">{number.format(value)}</div>
+      <div className="stat-label">{label}</div>
+    </div>
+  )
+}
 
 export default async function Dashboard({
   searchParams,
@@ -94,6 +107,82 @@ export default async function Dashboard({
           <SignOutButton />
         </div>
       </header>
+
+      {data.profile && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">GitHub profile</h2>
+          <div className="profile-head">
+            {data.profile.avatarUrl && (
+              <img className="profile-avatar" src={data.profile.avatarUrl} alt="" width={64} height={64} />
+            )}
+            <div>
+              <div className="profile-name">
+                <a href={data.profile.url} target="_blank" rel="noreferrer">{data.profile.name ?? data.login}</a>
+              </div>
+              {data.profile.name && <div className="profile-login">@{data.login}</div>}
+              {data.profile.bio && <p className="profile-bio">{data.profile.bio}</p>}
+              <div className="profile-meta">
+                {data.profile.company && <span>{data.profile.company}</span>}
+                {data.profile.location && <span>{data.profile.location}</span>}
+                {data.profile.blog && (
+                  <a href={websiteHref(data.profile.blog)} target="_blank" rel="noreferrer">{data.profile.blog}</a>
+                )}
+                {data.profile.twitter && (
+                  <a href={`https://x.com/${data.profile.twitter}`} target="_blank" rel="noreferrer">
+                    @{data.profile.twitter}
+                  </a>
+                )}
+                <span>Joined {formatDate(data.profile.createdAt)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="stat-grid">
+            <Stat label="Followers" value={data.profile.followers} />
+            <Stat label="Following" value={data.profile.following} />
+            <Stat label="Public repositories" value={data.profile.publicRepos} />
+            <Stat label="Public gists" value={data.profile.publicGists} />
+            <Stat label="Stars earned" value={data.profile.starsEarned} />
+          </div>
+        </section>
+      )}
+
+      {data.organizations.length > 0 && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Organizations</h2>
+          <div className="orgs">
+            {data.organizations.map((org) => (
+              <a key={org.login} className="org" href={org.url} target="_blank" rel="noreferrer">
+                {org.avatarUrl && <img src={org.avatarUrl} alt="" width={28} height={28} />}
+                <span className="org-text">
+                  <span className="org-name">{org.login}</span>
+                  {org.description && <span className="org-desc">{org.description}</span>}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.contributions ? (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Contribution activity</h2>
+          <p className="hint">Contributions in the last year, from GitHub&apos;s activity graph.</p>
+          <div className="stat-grid">
+            <Stat label="Contributions, last year" value={data.contributions.totalContributions} />
+            <Stat label="Commits" value={data.contributions.commits} />
+            <Stat label="Pull requests" value={data.contributions.pullRequests} />
+            <Stat label="Pull request reviews" value={data.contributions.pullRequestReviews} />
+            <Stat label="Issues" value={data.contributions.issues} />
+            <Stat label="Repositories contributed to" value={data.contributions.repositoriesContributedTo} />
+          </div>
+          <ContributionCalendar days={data.contributions.days} />
+        </section>
+      ) : (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Contribution activity</h2>
+          <p className="muted">Contribution data could not be loaded from GitHub.</p>
+        </section>
+      )}
 
       {!auth.privateAccess && (
         <p className="notice">
