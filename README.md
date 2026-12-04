@@ -12,12 +12,14 @@ work, and the traffic GitHub only shows to owners.
 - **Star velocity**: stars a week and momentum (the last 30 days against the 30 before), from the timestamps of
   the newest stars, plus a cumulative **growth** chart.
 - **Forks per star**: how much of the interest turns into people building on the work.
-- **Traffic**: page views and unique visitors a day from `/repos/{owner}/{repo}/traffic/views`. The last 14 days
-  come from GitHub; earlier days come from a daily snapshot Insightseer keeps in its cache.
+- **Traffic**: page views, unique visitors and clones a day from the `/repos/{owner}/{repo}/traffic/*` endpoints.
+  The last 14 days come from GitHub; earlier days come from a daily snapshot Insightseer keeps in its cache.
 - **Languages**: the spread of code across your repositories.
 - **Repositories compared**: weekly stars for the most-starred repositories side by side.
-- **Your GitHub profile**: followers, following, public repositories and gists, the stars you have earned, and the
-  organisations you belong to.
+- **Your GitHub profile**: followers, following, public and private repositories and gists, disk usage, two-factor
+  auth status, the stars you have earned, and the organisations you belong to.
+- **GitHub stats**: all-time commits, pull requests and issues (from the Search API), plus the repositories you have
+  starred and watch.
 - **Contribution activity**: the last year of contributions as a GitHub-style heatmap, with the breakdown GitHub
   shows on a profile — commits, pull requests, reviews, issues and repositories contributed to.
 - **Export and share**: download the ranking as CSV, or open it as a shareable image (SVG).
@@ -26,9 +28,10 @@ work, and the traffic GitHub only shows to owners.
 
 Next.js (App Router) and TypeScript, NextAuth.js (GitHub OAuth), the GitHub REST API, Redis for the cache,
 Recharts. There is no database, snapshots live in the same cache. Forks are left out of the ranking, and details
-(traffic, star history, languages) are fetched for the 30 most-starred repositories to stay far from GitHub's
-5,000 requests an hour. The profile, organisations and the year of contribution activity come from the REST
-`/user` and `/user/orgs` endpoints plus one GraphQL `contributionsCollection` query.
+(traffic, clones, star history, languages) are fetched for the 30 most-starred repositories to stay far from
+GitHub's 5,000 requests an hour. The profile and organisations come from `/user` and `/user/orgs`, the contribution
+heatmap and starred/watching counts from one GraphQL `contributionsCollection` query, and the all-time totals from
+the Search API (which has its own, tighter rate limit, so they are cached for a day).
 
 ## Run it
 
