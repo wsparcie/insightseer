@@ -17,11 +17,13 @@ const orDash = (value: number | null) => (value === null ? '-' : number.format(v
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString('en-GB', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
 const websiteHref = (value: string) => (/^https?:\/\//i.test(value) ? value : `https://${value}`)
+const formatKb = (kb: number) =>
+  kb >= 1024 * 1024 ? `${Math.round((kb / 1024 / 1024) * 10) / 10} GB` : `${Math.round(kb / 1024)} MB`
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="stat">
-      <div className="stat-value">{number.format(value)}</div>
+      <div className="stat-value">{typeof value === 'number' ? number.format(value) : value}</div>
       <div className="stat-label">{label}</div>
     </div>
   )
@@ -141,7 +143,27 @@ export default async function Dashboard({
             <Stat label="Following" value={data.profile.following} />
             <Stat label="Public repositories" value={data.profile.publicRepos} />
             <Stat label="Public gists" value={data.profile.publicGists} />
+            {data.profile.privateRepos !== null && <Stat label="Private repositories" value={data.profile.privateRepos} />}
+            {data.profile.privateGists !== null && <Stat label="Private gists" value={data.profile.privateGists} />}
             <Stat label="Stars earned" value={data.profile.starsEarned} />
+            {data.profile.diskUsageKb !== null && <Stat label="Disk usage" value={formatKb(data.profile.diskUsageKb)} />}
+            {data.profile.twoFactor !== null && (
+              <Stat label="Two-factor auth" value={data.profile.twoFactor ? 'On' : 'Off'} />
+            )}
+          </div>
+        </section>
+      )}
+
+      {(data.allTime || data.social) && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">GitHub stats</h2>
+          <p className="hint">All-time totals from the GitHub Search API (approximate), plus what you star and watch.</p>
+          <div className="stat-grid">
+            {data.allTime && <Stat label="Commits" value={orDash(data.allTime.commits)} />}
+            {data.allTime && <Stat label="Pull requests" value={data.allTime.pullRequests} />}
+            {data.allTime && <Stat label="Issues" value={data.allTime.issues} />}
+            {data.social && <Stat label="Starred" value={data.social.starred} />}
+            {data.social && <Stat label="Watching" value={data.social.watching} />}
           </div>
         </section>
       )}
@@ -237,6 +259,20 @@ export default async function Dashboard({
             <div className="value">{number.format(data.totals.uniques14d)}</div>
           </div>
         </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon coin is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Clones, 14 days</div>
+            <div className="value">{number.format(data.totals.clones14d)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon coin is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Unique cloners</div>
+            <div className="value">{number.format(data.totals.clonesUniques14d)}</div>
+          </div>
+        </div>
       </div>
 
       <div className="grid">
@@ -283,7 +319,7 @@ export default async function Dashboard({
           <table className="nes-table is-bordered ranking-table">
             <thead>
               <tr>
-                <th>#</th><th>Repository</th><th>Score</th><th>Stars</th><th>+30 d</th><th>Forks</th><th>Forks/star</th><th>Watchers</th><th>Views</th><th>Visitors</th>
+                <th>#</th><th>Repository</th><th>Score</th><th>Stars</th><th>+30 d</th><th>Forks</th><th>Forks/star</th><th>Watchers</th><th>Views</th><th>Visitors</th><th>Clones</th><th>Cloners</th>
               </tr>
             </thead>
             <tbody>
@@ -306,6 +342,8 @@ export default async function Dashboard({
                   <td>{number.format(row.watchers)}</td>
                   <td>{orDash(row.views14d)}</td>
                   <td>{orDash(row.uniques14d)}</td>
+                  <td>{orDash(row.clones14d)}</td>
+                  <td>{orDash(row.clonesUniques14d)}</td>
                 </tr>
               ))}
             </tbody>
