@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { DeleteDataButton, PrivateAccessButton, SignOutButton } from '@/components/AuthButtons'
 import { RefreshButton } from '@/components/RefreshButton'
 import { CompareChart, CumulativeChart, LanguageChart, StarVelocityChart, TrafficChart } from '@/components/Charts'
+import { ContributionCalendar } from '@/components/ContributionCalendar'
 import { getAuth } from '@/lib/auth'
 import { type Dashboard as DashboardData, loadDashboard } from '@/lib/dashboard'
 import { GitHubError } from '@/lib/github'
@@ -13,6 +14,20 @@ export const dynamic = 'force-dynamic'
 
 const number = new Intl.NumberFormat('en')
 const orDash = (value: number | null) => (value === null ? '-' : number.format(value))
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString('en-GB', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' })
+const websiteHref = (value: string) => (/^https?:\/\//i.test(value) ? value : `https://${value}`)
+const formatKb = (kb: number) =>
+  kb >= 1024 * 1024 ? `${Math.round((kb / 1024 / 1024) * 10) / 10} GB` : `${Math.round(kb / 1024)} MB`
+
+function Stat({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div className="stat">
+      <div className="stat-value">{typeof value === 'number' ? number.format(value) : value}</div>
+      <div className="stat-label">{label}</div>
+    </div>
+  )
+}
 
 export default async function Dashboard({
   searchParams,
@@ -95,6 +110,102 @@ export default async function Dashboard({
         </div>
       </header>
 
+      {data.profile && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">GitHub profile</h2>
+          <div className="profile-head">
+            {data.profile.avatarUrl && (
+              <img className="profile-avatar" src={data.profile.avatarUrl} alt="" width={64} height={64} />
+            )}
+            <div>
+              <div className="profile-name">
+                <a href={data.profile.url} target="_blank" rel="noreferrer">{data.profile.name ?? data.login}</a>
+              </div>
+              {data.profile.name && <div className="profile-login">@{data.login}</div>}
+              {data.profile.bio && <p className="profile-bio">{data.profile.bio}</p>}
+              <div className="profile-meta">
+                {data.profile.company && <span>{data.profile.company}</span>}
+                {data.profile.location && <span>{data.profile.location}</span>}
+                {data.profile.blog && (
+                  <a href={websiteHref(data.profile.blog)} target="_blank" rel="noreferrer">{data.profile.blog}</a>
+                )}
+                {data.profile.twitter && (
+                  <a href={`https://x.com/${data.profile.twitter}`} target="_blank" rel="noreferrer">
+                    @{data.profile.twitter}
+                  </a>
+                )}
+                <span>Joined {formatDate(data.profile.createdAt)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="stat-grid">
+            <Stat label="Followers" value={data.profile.followers} />
+            <Stat label="Following" value={data.profile.following} />
+            <Stat label="Public repositories" value={data.profile.publicRepos} />
+            <Stat label="Public gists" value={data.profile.publicGists} />
+            {data.profile.privateRepos !== null && <Stat label="Private repositories" value={data.profile.privateRepos} />}
+            {data.profile.privateGists !== null && <Stat label="Private gists" value={data.profile.privateGists} />}
+            <Stat label="Stars earned" value={data.profile.starsEarned} />
+            {data.profile.diskUsageKb !== null && <Stat label="Disk usage" value={formatKb(data.profile.diskUsageKb)} />}
+            {data.profile.twoFactor !== null && (
+              <Stat label="Two-factor auth" value={data.profile.twoFactor ? 'On' : 'Off'} />
+            )}
+          </div>
+        </section>
+      )}
+
+      {(data.allTime || data.social) && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">GitHub stats</h2>
+          <p className="hint">All-time totals from the GitHub Search API (approximate), plus what you star and watch.</p>
+          <div className="stat-grid">
+            {data.allTime && <Stat label="Commits" value={orDash(data.allTime.commits)} />}
+            {data.allTime && <Stat label="Pull requests" value={data.allTime.pullRequests} />}
+            {data.allTime && <Stat label="Issues" value={data.allTime.issues} />}
+            {data.social && <Stat label="Starred" value={data.social.starred} />}
+            {data.social && <Stat label="Watching" value={data.social.watching} />}
+          </div>
+        </section>
+      )}
+
+      {data.organizations.length > 0 && (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Organizations</h2>
+          <div className="orgs">
+            {data.organizations.map((org) => (
+              <a key={org.login} className="org" href={org.url} target="_blank" rel="noreferrer">
+                {org.avatarUrl && <img src={org.avatarUrl} alt="" width={28} height={28} />}
+                <span className="org-text">
+                  <span className="org-name">{org.login}</span>
+                  {org.description && <span className="org-desc">{org.description}</span>}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.contributions ? (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Contribution activity</h2>
+          <p className="hint">Contributions in the last year, from GitHub&apos;s activity graph.</p>
+          <div className="stat-grid">
+            <Stat label="Contributions, last year" value={data.contributions.totalContributions} />
+            <Stat label="Commits" value={data.contributions.commits} />
+            <Stat label="Pull requests" value={data.contributions.pullRequests} />
+            <Stat label="Pull request reviews" value={data.contributions.pullRequestReviews} />
+            <Stat label="Issues" value={data.contributions.issues} />
+            <Stat label="Repositories contributed to" value={data.contributions.repositoriesContributedTo} />
+          </div>
+          <ContributionCalendar days={data.contributions.days} />
+        </section>
+      ) : (
+        <section className="panel nes-container is-rounded with-title">
+          <h2 className="title">Contribution activity</h2>
+          <p className="muted">Contribution data could not be loaded from GitHub.</p>
+        </section>
+      )}
+
       {!auth.privateAccess && (
         <p className="notice">
           Showing public repositories only. <PrivateAccessButton />
@@ -148,6 +259,20 @@ export default async function Dashboard({
             <div className="value">{number.format(data.totals.uniques14d)}</div>
           </div>
         </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon coin is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Clones, 14 days</div>
+            <div className="value">{number.format(data.totals.clones14d)}</div>
+          </div>
+        </div>
+        <div className="card nes-container is-rounded">
+          <div className="icon-box"><i className="nes-icon coin is-small" aria-hidden="true" /></div>
+          <div>
+            <div className="label">Unique cloners</div>
+            <div className="value">{number.format(data.totals.clonesUniques14d)}</div>
+          </div>
+        </div>
       </div>
 
       <div className="grid">
@@ -194,7 +319,7 @@ export default async function Dashboard({
           <table className="nes-table is-bordered ranking-table">
             <thead>
               <tr>
-                <th>#</th><th>Repository</th><th>Score</th><th>Stars</th><th>+30 d</th><th>Forks</th><th>Forks/star</th><th>Watchers</th><th>Views</th><th>Visitors</th>
+                <th>#</th><th>Repository</th><th>Score</th><th>Stars</th><th>+30 d</th><th>Forks</th><th>Forks/star</th><th>Watchers</th><th>Views</th><th>Visitors</th><th>Clones</th><th>Cloners</th>
               </tr>
             </thead>
             <tbody>
@@ -217,6 +342,8 @@ export default async function Dashboard({
                   <td>{number.format(row.watchers)}</td>
                   <td>{orDash(row.views14d)}</td>
                   <td>{orDash(row.uniques14d)}</td>
+                  <td>{orDash(row.clones14d)}</td>
+                  <td>{orDash(row.clonesUniques14d)}</td>
                 </tr>
               ))}
             </tbody>
