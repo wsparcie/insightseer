@@ -25,7 +25,8 @@ export async function GET(request: Request) {
 
   const header = row([
     'rank', 'repository', 'owner', 'private', 'archived', 'score', 'stars', 'stars_last_30',
-    'forks', 'forks_per_star', 'watchers', 'views_14d', 'uniques_14d', 'momentum', 'language',
+    'forks', 'forks_per_star', 'watchers', 'views_14d', 'uniques_14d', 'clones_14d', 'clones_uniques_14d',
+    'momentum', 'language',
   ])
   const lines = data.rows.map((repo) =>
     row([
@@ -42,6 +43,8 @@ export async function GET(request: Request) {
       repo.watchers,
       repo.views14d,
       repo.uniques14d,
+      repo.clones14d,
+      repo.clonesUniques14d,
       repo.momentum,
       repo.language,
     ]),
