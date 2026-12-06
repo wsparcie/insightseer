@@ -10,7 +10,7 @@ export default async function Home() {
   return (
     <main>
       <section className="hero nes-container is-rounded is-centered">
-        <p className="eyebrow">8-bit GitHub analytics</p>
+        <p className="eyebrow">GitHub analytics</p>
         <h1>Insightseer</h1>
         <p>
           See which of your repositories people actually care about: stars over time, how many forks turn into
